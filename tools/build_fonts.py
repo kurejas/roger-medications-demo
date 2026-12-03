@@ -10,7 +10,8 @@ HERE = os.path.dirname(__file__)
 ICONS = """view_apps group trending_up tune description menu_book inbox home login code patient_list assignment
 clinical_notes fax verified task table_chart target account_balance_wallet manage_accounts insert_chart attach_money
 shield dock_to_right arrow_forward_ios help call location_on edit keyboard_arrow_down expand_more add delete
-cloud_upload close""".split()
+cloud_upload close arrow_back_ios_new calendar_today check_box_outline_blank info keyboard_arrow_right
+radio_button_checked radio_button_unchecked schedule""".split()
 
 def b64(data): return base64.b64encode(data).decode()
 

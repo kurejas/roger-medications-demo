@@ -1,5 +1,5 @@
 """Builds ../index.html from template.html + fonts.css (run build_fonts.py first if fonts.css is missing)."""
-import html, os
+import html, json, os
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
@@ -36,13 +36,16 @@ def nav(items):
     return ''.join(out)
 
 
-def panel():
+def panel(items=None, active=None, trunc=False):
+    items, active = items or PANEL, active or ACTIVE_PANEL
     out = []
-    for label, count in PANEL:
-        on = label == ACTIVE_PANEL
+    for label, count in items:
+        on = label == active
         n = f'<span class="s14 n">{count}</span>' if count else ''
+        tr = ' trunc' if trunc and not on else ''
+        tt = f' title="{e(label)}"' if trunc else ''
         out.append(f'<button class="pitem{" on" if on else ""}" data-name="{e(label)}"{" aria-current" if on else ""}>'
-                   f'<span class="s14">{e(label)}</span>{n}</button>')
+                   f'<span class="s14{tr}"{tt}>{e(label)}</span>{n}</button>')
     return ''.join(out)
 
 
@@ -132,3 +135,75 @@ start = open(os.path.join(HERE, 'start.html')).read().replace('{{FONTS}}', fonts
 assert '{{' not in start
 open(os.path.join(ROOT, 'index.html'), 'w').write(start)
 print('index.html', len(start), 'bytes')
+
+
+# ───────── B · Forms: OASIS-E2 Start of Care (Figma 2136:195159) ─────────
+# Main column and Live Scrubber panel come from tools/convert.py (forms-frags.json); the shell is the B build.
+OASIS = ['Patient Tracking', 'Administrative', 'Vitals', 'Patient History and Prognosis', 'Hearing, Speech, and Vision',
+         'Cognitive, Mood, and Behavior', 'Preferences for Customary Routine Activities', 'Environment Conditions',
+         'Functional Status', 'Functional Abilities and Goals', 'Bladder and Bowel', 'Health Conditions', 'Respiratory Status',
+         'Endocrine', 'Cardiac Status', 'Swallowing / Nutritional Status', 'Skin Conditions', 'Medications',
+         'Special Treatments, Procedures, and Programs', 'Orders for Discipline and Treatments']
+FR = json.load(open(os.path.join(HERE, 'forms-frags.json')))
+MAIN_ID, SCRUB_ID = '2136:195259', '2136:195857'
+TOGGLE, TRACK, KNOB, TLABEL = '2136:199782', 'I2136:199782;56:125070', 'I2136:199782;56:125071', 'I2136:199782;56:125072'
+REVIEW_TAG, SSN_BOX, SSN_LABEL = '2136:199783', '2136:198650', 'I2136:198651;77:26811'
+q = lambda i: f'[data-id="{i}"]'
+FORMS_CSS = f"""
+
+/* B · Forms (Figma 2136:195159): 240 OASIS panel, active pill hugs, long names truncate; Live Scrubber panel on the right */
+.panel{{width:240px}}
+.pitem.on{{width:auto;align-self:flex-start}}
+.pitem .trunc{{display:block;white-space:nowrap;flex:1 1 auto;min-width:0;overflow:clip;overflow-clip-margin:6px;text-overflow:ellipsis}}
+.main{{padding-bottom:20px}}
+.content{{border-radius:0}}
+{q(MAIN_ID)}{{width:auto!important;height:auto!important}}
+.t{{display:block}}
+.scrub{{flex:none;position:relative;z-index:2;width:340px;height:100%;transition:width var(--sb-dur) var(--sb-ease),visibility 0s}}
+.scrub>{q(SCRUB_ID)}{{position:absolute!important;left:0;top:0;width:340px!important;height:100%!important;overflow-y:auto!important;scrollbar-width:none}}
+.app.scrub-off .scrub{{width:0;visibility:hidden;transition:width var(--sb-dur) var(--sb-ease),visibility 0s linear var(--sb-dur)}}
+/* Live Scrubber switch: DS Toggle, On = accent track + knob right, Off = border/default track + knob left */
+{q(TOGGLE)}{{cursor:pointer;border-radius:4px}}
+{q(TOGGLE)}:focus-visible{{outline:2px solid var(--accent);outline-offset:3px}}
+{q(TRACK)}{{background:#615DE9!important;transition:background-color .15s}}
+{q(TOGGLE)}:hover {q(TRACK)}{{background:#524BC0!important}}
+{q(KNOB)}{{transition:transform .15s ease}}
+{q(TLABEL)}{{transition:color .15s}}
+.app.scrub-off {q(TRACK)}{{background:#E7DFE7!important}}
+.app.scrub-off {q(TOGGLE)}:hover {q(TRACK)}{{background:#A19EA9!important}}
+.app.scrub-off {q(KNOB)}{{transform:translateX(-9px)}}
+.app.scrub-off {q(TLABEL)}{{color:#6E6A7B!important}}
+.app.scrub-off {q(REVIEW_TAG)},.app.scrub-off {q(SSN_BOX)}{{display:none!important}}
+.app.scrub-off {q(SSN_LABEL)}{{color:#6E6A7B!important}}
+.app.scrub-off .content{{border-radius:0 8px 8px 0}}"""
+FORMS_JS = f"""<script>
+(() => {{
+  // Live Scrubber on by default; off slides the panel away and drops its highlights.
+  const app = document.getElementById('app'), tg = document.querySelector('{q(TOGGLE)}');
+  tg.setAttribute('role', 'switch'); tg.tabIndex = 0; tg.setAttribute('aria-label', 'Live Scrubber');
+  const set = (on) => {{ app.classList.toggle('scrub-off', !on); tg.setAttribute('aria-checked', String(on)); }};
+  set(true);
+  tg.addEventListener('click', (e) => {{ set(app.classList.contains('scrub-off')); if (e.detail) tg.blur(); }});
+  tg.addEventListener('keydown', (e) => {{ if (e.key === ' ' || e.key === 'Enter') {{ e.preventDefault(); tg.click(); }} }});
+}})();
+</script>
+</body>"""
+
+f = (tpl.replace('{{FONTS}}', fonts).replace('{{NAV1}}', nav(NAV1)).replace('{{NAV2}}', nav(NAV2))
+     .replace('{{PANEL}}', panel([(x, '') for x in OASIS], 'Patient Tracking', trunc=True)).replace('{{FAVICON}}', fav)
+     .replace('{{ROWS}}', rows()).replace('{{PANEL_CSS}}', PANEL_CSS['B'] + FORMS_CSS).replace('{{VARIANT}}', 'B · Forms'))
+f = f.replace('<title>Norvin McGee · Medications · Roger', '<title>Norvin McGee · OASIS-E2 Start of Care · Roger')
+a, b = f.index('<main class="main" id="main">'), f.index('</main>')
+f = f[:a] + '<main class="main" id="main">' + FR[MAIN_ID] + f[b:]
+m = f.index('<button class="messages"'); f = f[:m] + f[f.index('</button>', m) + len('</button>'):]
+end = f.index('</section>', f.index('</main>')) + len('</section>')
+f = f[:end] + f'\n      <aside class="scrub" aria-label="Live Scrubber">{FR[SCRUB_ID]}</aside>' + f[end:]
+f = f.replace('aria-label="Patient sections"', 'aria-label="OASIS sections"')
+f = f.replace('<div class="app" id="app">', '<div class="app collapsed" id="app">')
+f = f.replace("let userChoice = null; // null = follow the window width", "let userChoice = true; // Forms opens with the rail collapsed, like Figma")
+f = f.replace("window.addEventListener('resize', auto); auto();", "window.addEventListener('resize', auto); auto(); apply(userChoice);")
+f = f.replace('</body>', FORMS_JS)
+assert '{{' not in f and f.count('<main') == 1
+os.makedirs(os.path.join(ROOT, 'b-forms'), exist_ok=True)
+open(os.path.join(ROOT, 'b-forms', 'index.html'), 'w').write(f)
+print('b-forms/index.html', len(f), 'bytes')
