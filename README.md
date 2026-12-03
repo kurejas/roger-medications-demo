@@ -1,5 +1,15 @@
 # Roger · Norvin McGee · Medications (demo)
 
+**▶ Live demo: https://kurejas.github.io/roger-medications-demo/** (start page)
+
+| Build | Link |
+|---|---|
+| A · dark section panel | https://kurejas.github.io/roger-medications-demo/a/ |
+| B · white section panel | https://kurejas.github.io/roger-medications-demo/b/ |
+| B · Forms · OASIS-E2 + Live Scrubber | https://kurejas.github.io/roger-medications-demo/b-forms/ |
+
+Desktop Chrome, Safari or Firefox at 1280 px or wider. This repo is private and has no Pages site, so the live copy is served from the public mirror [kurejas/roger-medications-demo](https://github.com/kurejas/roger-medications-demo). The files here are identical.
+
 HTML demo of the Roger patient record Medications screen, built from Figma v2.2 · DS + UI, in two builds that differ only in the patient-section panel, plus the OASIS-E2 form:
 
 - `a/`: **A, dark section panel**, frames 2136:186484 (expanded) / 2136:174452 (collapsed). Active section = violet pill.
