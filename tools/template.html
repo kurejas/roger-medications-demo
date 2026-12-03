@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=1280">
 <title>Norvin McGee · Medications · Roger</title>
+{{FAVICON}}
 <style>
 {{FONTS}}
 :root{
@@ -60,13 +61,14 @@ h1,h2,p{margin:0;font-weight:400}
 .sidebar{flex:none;width:201px;height:100%;padding:16px 16px 20px;border-right:1px solid var(--nav);background:var(--nav);
   display:flex;flex-direction:column;gap:20px;overflow-y:auto;overflow-x:hidden;scrollbar-width:none}
 .sidebar::-webkit-scrollbar{display:none}
-.brand{display:flex;align-items:center;gap:16px;height:28px;flex:none}
+.brand{display:flex;align-items:center;gap:16px;height:28px;flex:none;overflow:hidden}
 .brand svg{flex:none;display:block}
-.brand .s14{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis}
-.nav{display:flex;flex-direction:column;gap:12px;flex:none}
-.group{display:flex;flex-direction:column;gap:1px}
-.item{text-decoration:none;display:flex;align-items:center;gap:8px;height:34px;padding:12px 16px;border-radius:9999px;width:100%;text-align:left;
+.brand .s14{flex:none}
+.nav{display:flex;flex-direction:column;align-items:flex-start;gap:12px;flex:none}
+.group{display:flex;flex-direction:column;align-items:flex-start;gap:1px}
+.item{text-decoration:none;display:flex;align-items:center;gap:8px;height:34px;padding:12px 16px;border-radius:9999px;width:168px;flex:none;margin-left:0;overflow:hidden;text-align:left;
   color:var(--nav-text);transition:background-color .15s}
+.item .s14{flex:none}
 .item .i{color:var(--nav-icon)}
 .item:hover{background:var(--nav-hover)}
 .item.on{background:var(--nav-active)}
@@ -78,16 +80,26 @@ h1,h2,p{margin:0;font-weight:400}
 
 /* Collapsed rail: 60 wide, icons only (inactive glyphs nav/icon-active, active glyph white) */
 .app.collapsed .sidebar{width:60px}
-.app.collapsed .brand{width:27px}
-.app.collapsed .brand .s14{display:none}
-.app.collapsed .nav,.app.collapsed .group{align-items:center}
-.app.collapsed .nav,.app.collapsed .group{align-items:flex-start}
-.app.collapsed .item{width:34px;padding:12px 7px;flex:none;margin-left:-3.5px}
-.app.collapsed .item .s14{display:none}
+.app.collapsed .brand .s14,.app.collapsed .item .s14{opacity:0;visibility:hidden}
+.app.collapsed .item{width:34px;padding:12px 7px;margin-left:-3.5px}
 .app.collapsed .item .i{color:var(--nav-icon-active)}
 .app.collapsed .item.on .i{color:#fff}
-.app.collapsed .divider{padding-left:0;width:27px}
+.app.collapsed .divider{padding-left:0}
 .app.collapsed .divider i{width:27px}
+
+/* Toggle motion (only while .anim is on, so load / window-resize changes stay instant).
+   Width, pill, padding and margin share one ease-in-out curve: icons glide 32→19.5 px, the active pill shrinks to a circle.
+   Labels are clipped by their pill; they fade out first on collapse and fade in last on expand. */
+:root{--sb-dur:280ms;--sb-ease:cubic-bezier(.65,0,.35,1)}
+.app.anim .sidebar{transition:width var(--sb-dur) var(--sb-ease)}
+.app.anim .item{transition:width var(--sb-dur) var(--sb-ease),padding var(--sb-dur) var(--sb-ease),margin var(--sb-dur) var(--sb-ease),background-color .15s}
+.app.anim .item .i{transition:color var(--sb-dur) var(--sb-ease)}
+.app.anim .divider{transition:padding var(--sb-dur) var(--sb-ease)}
+.app.anim .divider i{transition:width var(--sb-dur) var(--sb-ease)}
+.app.anim .c-status,.app.anim .c-date{transition:width var(--sb-dur) var(--sb-ease)}
+.app.anim.collapsed .brand .s14,.app.anim.collapsed .item .s14{transition:opacity 110ms ease-out,visibility 0s linear 110ms}
+.app.anim:not(.collapsed) .brand .s14,.app.anim:not(.collapsed) .item .s14{transition:opacity 170ms ease-in-out 110ms,visibility 0s}
+@media (prefers-reduced-motion:reduce){.app.anim *{transition-duration:0s!important;transition-delay:0s!important}}
 
 .margins{flex:1;min-width:0;height:100%;padding:4px 4px 4px 0}
 .set{display:flex;height:100%;background:var(--set);border-radius:8px;overflow:hidden}
@@ -393,7 +405,14 @@ h1,h2,p{margin:0;font-weight:400}
     toggle.setAttribute('aria-label', label); toggle.title = label;
   };
   const auto = () => { if (userChoice === null) apply(window.innerWidth < 1366); };
-  toggle.addEventListener('click', () => { userChoice = !app.classList.contains('collapsed'); apply(userChoice); });
+  let animEnd;
+  toggle.addEventListener('click', () => {
+    userChoice = !app.classList.contains('collapsed');
+    app.classList.add('anim'); void app.offsetWidth;
+    apply(userChoice);
+    clearTimeout(animEnd);
+    animEnd = setTimeout(() => { app.classList.remove('anim'); snap(); }, 700);
+  });
   window.addEventListener('resize', auto); auto();
 
   // Patient sections: Medications is the built screen; the rest show a placeholder.
@@ -414,7 +433,6 @@ h1,h2,p{margin:0;font-weight:400}
     });
   };
   document.fonts.ready.then(snap);
-  toggle.addEventListener('click', () => requestAnimationFrame(snap));
   window.addEventListener('resize', () => requestAnimationFrame(snap));
   document.querySelectorAll('a[href="#"]').forEach((a) => a.addEventListener('click', (e) => e.preventDefault()));
 })();

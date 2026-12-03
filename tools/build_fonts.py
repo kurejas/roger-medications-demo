@@ -57,10 +57,12 @@ for font, rng in [(v2, 'U+0025,U+0026,U+002B,U+002F,U+00B7'), (dash, 'U+2013,U+2
     data = woff2(font); print('Noto fallback', rng, len(data), 'bytes')
     css.append(f"@font-face{{font-family:'Noto Fallback';font-weight:100 900;font-style:normal;font-display:block;unicode-range:{rng};"
                f"src:url(data:font/woff2;base64,{b64(data)}) format('woff2');}}")
-for fam, file, w in [('STK Bureau Sans', 'STKBureauSans-Regular-Trial.otf', 400),
-                     ('STK Bureau Sans', 'STKBureauSans-Medium-Trial.otf', 500),
-                     ('STK Bureau Serif', 'STKBureauSerif-Regular-Trial.otf', 400)]:
-    data = open(os.path.join(FONTS, file), 'rb').read()
+# STK Bureau trial fonts from the project's "fonts - trials" folder (OK for non-production demo builds)
+TRIALS = os.path.join(HERE, '..', 'fonts - trials')
+for fam, file, w in [('STK Bureau Sans', 'Bureau Sans/otf/STKBureauSans-Regular-Trial.otf', 400),
+                     ('STK Bureau Sans', 'Bureau Sans/otf/STKBureauSans-Medium-Trial.otf', 500),
+                     ('STK Bureau Serif', 'Bureau Serif/otf/STKBureauSerif-Regular-Trial.otf', 400)]:
+    data = open(os.path.join(TRIALS, file), 'rb').read()
     css.append(f"@font-face{{font-family:'{fam}';font-weight:{w};font-style:normal;font-display:block;src:url(data:font/otf;base64,{b64(data)}) format('opentype');}}")
 for fam, w, axes in [('MSR', 300, {'FILL': 0, 'GRAD': 0, 'opsz': 24, 'wght': 300}),
                      ('MSR', 400, {'FILL': 0, 'GRAD': 0, 'opsz': 24, 'wght': 400}),

@@ -71,10 +71,21 @@ def rows():
     return '\n'.join(out)
 
 
+import base64, urllib.parse
+def favicon():
+    # Figma 2136:190801 "Favicon": vector first (sharp at any size), then 32 / 512 transparent PNGs
+    svg = open(os.path.join(HERE, 'favicon.svg')).read().strip()
+    png = lambda n: base64.b64encode(open(os.path.join(HERE, f'favicon-{n}.png'), 'rb').read()).decode()
+    return (f'<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,{urllib.parse.quote(svg)}">\n'
+            f'<link rel="icon" type="image/png" sizes="32x32" href="data:image/png;base64,{png(32)}">\n'
+            f'<link rel="icon" type="image/png" sizes="512x512" href="data:image/png;base64,{png(512)}">\n'
+            f'<link rel="apple-touch-icon" href="data:image/png;base64,{png(512)}">')
+
+
 tpl = open(os.path.join(HERE, 'template.html')).read()
 fonts = open(os.path.join(HERE, 'fonts.css')).read()
 out = (tpl.replace('{{FONTS}}', fonts).replace('{{NAV1}}', nav(NAV1)).replace('{{NAV2}}', nav(NAV2))
-       .replace('{{PANEL}}', panel()).replace('{{ROWS}}', rows()))
+       .replace('{{PANEL}}', panel()).replace('{{FAVICON}}', favicon()).replace('{{ROWS}}', rows()))
 assert '{{' not in out
 open(os.path.join(ROOT, 'index.html'), 'w').write(out)
 print('index.html', len(out), 'bytes')
