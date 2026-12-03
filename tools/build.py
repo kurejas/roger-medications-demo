@@ -84,10 +84,51 @@ def favicon():
             f'<link rel="apple-touch-icon" href="data:image/png;base64,{png(512)}">')
 
 
+# Two builds of the same screen, differing only in the patient-section panel.
+PANEL_CSS = {
+    # A: dark 2nd level, Figma 2136:186484 (expanded) / 2136:174452 (collapsed)
+    'A': """.set{display:flex;height:100%;background:var(--set);border-radius:8px;overflow:hidden}
+
+/* Sub-nav panel A: dark, on the set */
+.panel{flex:none;width:168px;height:100%;padding:16px;overflow-y:auto;scrollbar-width:none}
+.panel::-webkit-scrollbar{display:none}
+.pgroup{display:flex;flex-direction:column;gap:1px}
+.pitem{display:flex;align-items:center;gap:3px;height:34px;padding:12px 16px;border-radius:9999px;width:100%;text-align:left;
+  color:var(--nav-text);transition:background-color .15s}
+.pitem .n{color:var(--nav-icon)}
+.pitem:hover{background:var(--nav-hover)}
+.pitem.on{background:var(--panel-active)}
+.pitem.on .s14{color:#fff;font-weight:500}""",
+    # B: white 2nd level, Figma 2136:191538 (expanded) / 2136:187729 (collapsed): active = bg/subtle pill, text/accent, Regular
+    'B': """.set{display:flex;height:100%;background:var(--page);border-radius:8px;overflow:hidden}
+
+/* Sub-nav panel B: white, border/default right edge, 0 4 18 shadow */
+.panel{flex:none;position:relative;z-index:2;width:148px;height:100%;padding:12px;background:var(--surface);border-right:1px solid var(--border);
+  box-shadow:0 4px 18px rgba(34,24,69,.08);overflow-y:auto;scrollbar-width:none}
+.panel::-webkit-scrollbar{display:none}
+.pgroup{display:flex;flex-direction:column;gap:1px}
+.pitem{display:flex;align-items:center;gap:3px;height:34px;padding:12px 16px;border-radius:9999px;width:100%;text-align:left;
+  color:var(--t2);transition:background-color .15s}
+.pitem .n{color:var(--t1)}
+.pitem:hover{background:var(--page)}
+.pitem.on,.pitem.on:hover{background:var(--subtle)}
+.pitem.on .s14{color:var(--accent)}""",
+}
+
 tpl = open(os.path.join(HERE, 'template.html')).read()
 fonts = open(os.path.join(HERE, 'fonts.css')).read()
-out = (tpl.replace('{{FONTS}}', fonts).replace('{{NAV1}}', nav(NAV1)).replace('{{NAV2}}', nav(NAV2))
-       .replace('{{PANEL}}', panel()).replace('{{FAVICON}}', favicon()).replace('{{ROWS}}', rows()))
-assert '{{' not in out
-open(os.path.join(ROOT, 'index.html'), 'w').write(out)
-print('index.html', len(out), 'bytes')
+fav = favicon()
+for v, css in PANEL_CSS.items():
+    out = (tpl.replace('{{FONTS}}', fonts).replace('{{NAV1}}', nav(NAV1)).replace('{{NAV2}}', nav(NAV2))
+           .replace('{{PANEL}}', panel()).replace('{{FAVICON}}', fav).replace('{{ROWS}}', rows())
+           .replace('{{PANEL_CSS}}', css).replace('{{VARIANT}}', v))
+    assert '{{' not in out
+    os.makedirs(os.path.join(ROOT, v.lower()), exist_ok=True)
+    open(os.path.join(ROOT, v.lower(), 'index.html'), 'w').write(out)
+    print(f'{v.lower()}/index.html', len(out), 'bytes')
+
+# Start page: links to A and B (thumbnails from tools/thumbs.cjs)
+start = open(os.path.join(HERE, 'start.html')).read().replace('{{FONTS}}', fonts).replace('{{FAVICON}}', fav)
+assert '{{' not in start
+open(os.path.join(ROOT, 'index.html'), 'w').write(start)
+print('index.html', len(start), 'bytes')
