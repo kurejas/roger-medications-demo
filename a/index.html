@@ -65,6 +65,7 @@ h1,h2,p{margin:0;font-weight:400}
 .ib-16x10{width:16px;height:10px}.ib-16x10>.i{left:0;top:-3px}
 .ib-10x10{width:10px;height:10px}.ib-10x10>.i{left:-3px;top:-3px}
 .ib-7x14{width:7px;height:14px}.ib-7x14>.i{left:-4px;top:-1px}
+.ib-7x10{width:7px;height:10px}.ib-7x10>.i{left:-4px;top:-2px}
 .ib-6x10{width:6px;height:10px}.ib-6x10>.i{left:-5px;top:-3px}
 
 /* ───────── App shell: page static, sidebar / panel / main scroll on their own ───────── */
@@ -72,9 +73,13 @@ h1,h2,p{margin:0;font-weight:400}
 .sidebar{flex:none;width:201px;height:100%;padding:16px 16px 20px;border-right:1px solid var(--nav);background:var(--nav);
   display:flex;flex-direction:column;gap:20px;overflow-y:auto;overflow-x:hidden;scrollbar-width:none}
 .sidebar::-webkit-scrollbar{display:none}
-.brand{display:flex;align-items:center;gap:16px;height:28px;flex:none;overflow:hidden}
+/* Brand (Figma 2136:201552): logo, 15, org name H5 + keyboard_arrow_down (text/inverse-secondary), 6. Links to the A / B start page. 172 wide like Figma, so it runs 3px into the sidebar padding: no clip here, the sidebar clips. */
+.brand{display:flex;align-items:center;gap:15px;height:28px;flex:none;color:inherit;text-decoration:none;border-radius:4px}
 .brand svg{flex:none;display:block}
-.brand .s14{flex:none}
+.brand .bt{display:flex;align-items:flex-start;gap:6px;flex:none;align-self:flex-start;margin-top:8px} /* Figma rounds the centred 11px title to y 8, not 8.5 */
+.brand .chev{color:#BBB9EE;transition:color .15s}
+.brand:hover .chev{color:#fff}
+.brand:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .nav{display:flex;flex-direction:column;align-items:flex-start;gap:12px;flex:none}
 .group{display:flex;flex-direction:column;align-items:flex-start;gap:1px}
 .item{text-decoration:none;display:flex;align-items:center;gap:8px;height:34px;padding:12px 16px;border-radius:9999px;width:168px;flex:none;margin-left:0;overflow:hidden;text-align:left;
@@ -91,7 +96,7 @@ h1,h2,p{margin:0;font-weight:400}
 
 /* Collapsed rail: 60 wide, icons only (inactive glyphs nav/icon-active, active glyph white) */
 .app.collapsed .sidebar{width:60px}
-.app.collapsed .brand .s14,.app.collapsed .item .s14{opacity:0;visibility:hidden}
+.app.collapsed .brand .bt,.app.collapsed .item .s14{opacity:0;visibility:hidden}
 .app.collapsed .item{width:34px;padding:12px 7px;margin-left:-3.5px}
 .app.collapsed .item .i{color:var(--nav-icon-active)}
 .app.collapsed .item.on .i{color:#fff}
@@ -108,8 +113,8 @@ h1,h2,p{margin:0;font-weight:400}
 .app.anim .divider{transition:padding var(--sb-dur) var(--sb-ease)}
 .app.anim .divider i{transition:width var(--sb-dur) var(--sb-ease)}
 .app.anim .c-status,.app.anim .c-date{transition:width var(--sb-dur) var(--sb-ease)}
-.app.anim.collapsed .brand .s14,.app.anim.collapsed .item .s14{transition:opacity 110ms ease-out,visibility 0s linear 110ms}
-.app.anim:not(.collapsed) .brand .s14,.app.anim:not(.collapsed) .item .s14{transition:opacity 170ms ease-in-out 110ms,visibility 0s}
+.app.anim.collapsed .brand .bt,.app.anim.collapsed .item .s14{transition:opacity 110ms ease-out,visibility 0s linear 110ms}
+.app.anim:not(.collapsed) .brand .bt,.app.anim:not(.collapsed) .item .s14{transition:opacity 170ms ease-in-out 110ms,visibility 0s}
 @media (prefers-reduced-motion:reduce){.app.anim *{transition-duration:0s!important;transition-delay:0s!important}}
 
 .margins{flex:1;min-width:0;height:100%;padding:4px 4px 4px 0}
@@ -263,10 +268,10 @@ h1,h2,p{margin:0;font-weight:400}
 <body>
 <div class="app" id="app">
   <aside class="sidebar" aria-label="Main navigation">
-    <div class="brand">
+    <a class="brand" href="../" title="All builds (A / B)">
       <svg width="27" height="28" viewBox="0 0 27 28" fill="none" aria-hidden="true"><path d="M0 7.77143C0 3.47939 3.47945 0 7.77158 0H11.4174C11.6761 0 11.8859 0.209787 11.8859 0.468571V27.5314C11.8859 27.7902 11.6761 28 11.4174 28H0.468581C0.209791 28 0 27.7902 0 27.5314V7.77143Z" fill="#615DE9"/><path d="M14.5143 0.468572C14.5143 0.209787 14.7241 0 14.9829 0H20.6287C24.1318 0 26.9717 2.83979 26.9717 6.34286C26.9717 9.84592 24.1318 12.6857 20.6287 12.6857H14.9829C14.7241 12.6857 14.5143 12.4759 14.5143 12.2171V0.468572Z" fill="#615DE9"/><path d="M14.5684 15.7828C14.5684 15.524 14.7782 15.3142 15.037 15.3142H19.0691C23.3612 15.3142 26.8407 18.7936 26.8407 23.0857V27.4982C26.8407 27.757 26.6309 27.9668 26.3721 27.9668H15.037C14.7782 27.9668 14.5684 27.757 14.5684 27.4982V15.7828Z" fill="#615DE9"/></svg>
-      <span class="s14 m cw">Elite Home Care</span>
-    </div>
+      <span class="bt"><span class="s16 cw">Elite Home Care</span><span class="ib ib-7x10"><span class="i r i16 chev">keyboard_arrow_down</span></span></span>
+    </a>
     <nav class="nav">
       <div class="group"><a href="#" class="item" title="Overview"><span class="ib ib-20x10"><span class="i">view_apps</span></span><span class="s14">Overview</span></a><a href="#" class="item" title="Users"><span class="ib ib-20x10"><span class="i">group</span></span><span class="s14">Users</span></a><a href="#" class="item" title="Usage"><span class="ib ib-20x10"><span class="i">trending_up</span></span><span class="s14">Usage</span></a><a href="#" class="item" title="Customizations"><span class="ib ib-20x10"><span class="i">tune</span></span><span class="s14">Customizations</span></a><a href="#" class="item" title="Forms"><span class="ib ib-20x10"><span class="i">description</span></span><span class="s14">Forms</span></a><a href="#" class="item" title="Resources"><span class="ib ib-20x10"><span class="i">menu_book</span></span><span class="s14">Resources</span></a></div>
       <div class="divider"><i></i></div>
