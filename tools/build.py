@@ -19,6 +19,8 @@ ROWS = [
     ('Tylenol 325 mg tablet', '2 tablets', 'Every 6 hours as needed for pain', 'Analgesic or antipyretic, non-opioid', 'N', '10/10/2026', '10/10/2026'),
     ('Lisinopril 10 mg tablet', '1 tablet by mouth', 'Once daily', 'ACE inhibitor, blood pressure', 'L', '-', None),
     ('Cyanocobalamin (vit B-12) 1,000 mcg tablet', '1 tablet', 'In the morning', 'Vitamins – B-12, cyanocobalamin and derivatives', 'C', '10/10/2026', None),
+    ('Metformin 500 mg tablet', '1 tablet by mouth', 'Twice daily with meals', 'Antidiabetic, biguanide', 'L', '10/10/2026', None),
+    ('Atorvastatin 20 mg tablet', '1 tablet by mouth', 'Once daily at bedtime', 'Lipid-lowering agent, statin', 'N', '-', None),
 ]
 LETTER = {'N': 'green', 'C': 'violet', 'L': 'grey'}
 e = html.escape
