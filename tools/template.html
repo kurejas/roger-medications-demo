@@ -117,7 +117,7 @@ h1,h2,p{margin:0;font-weight:400}
 
 /* Content */
 .content{flex:1;min-width:0;background:var(--page);border-radius:0 8px 8px 0;display:flex;flex-direction:column;position:relative;overflow:hidden}
-.topbar{flex:none;height:56px;padding:14px 28px;display:flex;align-items:center;gap:24px}
+.topbar{position:absolute;top:0;left:0;right:0;z-index:3;height:56px;padding:14px 28px;display:flex;align-items:center;gap:24px}
 .crumbs{flex:1;min-width:0;display:flex;align-items:center;gap:12px}
 .crumbs .trail{display:flex;align-items:center;gap:8px;min-width:0}
 .crumbs a{color:var(--t2);text-decoration:none;transition:color .15s}
@@ -134,7 +134,21 @@ h1,h2,p{margin:0;font-weight:400}
 .user{display:flex;align-items:center;gap:10px;padding-left:10px}
 .avatar{width:26px;height:26px;border-radius:9999px;background:var(--nav-icon);display:grid;place-items:center;flex:none}
 
-.main{flex:1;min-height:0;overflow-y:auto;padding:0 24px 70px}
+.main{flex:1;min-height:0;overflow-y:auto;padding:56px 24px 70px;scroll-padding-top:56px}
+/* Progressive blur behind the pinned top bar: 10 stacked backdrop blurs, each masked to a band, strongest at the top.
+   It fades in over the first 24px of scroll, so the resting screen stays identical to Figma. */
+.hdr-blur{position:absolute;top:0;left:0;right:0;height:88px;z-index:2;pointer-events:none}
+.hdr-blur i{position:absolute;inset:0;opacity:var(--p,0)}
+.hdr-blur i:nth-child(1){-webkit-backdrop-filter:blur(24px);backdrop-filter:blur(24px);-webkit-mask-image:linear-gradient(#000 0%,#000 10%,transparent 30%);mask-image:linear-gradient(#000 0%,#000 10%,transparent 30%)}
+.hdr-blur i:nth-child(2){-webkit-backdrop-filter:blur(12.6px);backdrop-filter:blur(12.6px);-webkit-mask-image:linear-gradient(transparent 0%,#000 10%,#000 20%,transparent 40%);mask-image:linear-gradient(transparent 0%,#000 10%,#000 20%,transparent 40%)}
+.hdr-blur i:nth-child(3){-webkit-backdrop-filter:blur(6.65px);backdrop-filter:blur(6.65px);-webkit-mask-image:linear-gradient(transparent 0%,#000 20%,#000 30%,transparent 50%);mask-image:linear-gradient(transparent 0%,#000 20%,#000 30%,transparent 50%)}
+.hdr-blur i:nth-child(4){-webkit-backdrop-filter:blur(3.5px);backdrop-filter:blur(3.5px);-webkit-mask-image:linear-gradient(transparent 10%,#000 30%,#000 40%,transparent 60%);mask-image:linear-gradient(transparent 10%,#000 30%,#000 40%,transparent 60%)}
+.hdr-blur i:nth-child(5){-webkit-backdrop-filter:blur(1.84px);backdrop-filter:blur(1.84px);-webkit-mask-image:linear-gradient(transparent 20%,#000 40%,#000 50%,transparent 70%);mask-image:linear-gradient(transparent 20%,#000 40%,#000 50%,transparent 70%)}
+.hdr-blur i:nth-child(6){-webkit-backdrop-filter:blur(0.97px);backdrop-filter:blur(0.97px);-webkit-mask-image:linear-gradient(transparent 30%,#000 50%,#000 60%,transparent 80%);mask-image:linear-gradient(transparent 30%,#000 50%,#000 60%,transparent 80%)}
+.hdr-blur i:nth-child(7){-webkit-backdrop-filter:blur(0.51px);backdrop-filter:blur(0.51px);-webkit-mask-image:linear-gradient(transparent 40%,#000 60%,#000 70%,transparent 90%);mask-image:linear-gradient(transparent 40%,#000 60%,#000 70%,transparent 90%)}
+.hdr-blur i:nth-child(8){-webkit-backdrop-filter:blur(0.27px);backdrop-filter:blur(0.27px);-webkit-mask-image:linear-gradient(transparent 50%,#000 70%,#000 80%,transparent 100%);mask-image:linear-gradient(transparent 50%,#000 70%,#000 80%,transparent 100%)}
+.hdr-blur i:nth-child(9){-webkit-backdrop-filter:blur(0.14px);backdrop-filter:blur(0.14px);-webkit-mask-image:linear-gradient(transparent 60%,#000 80%,#000 90%,transparent 100%);mask-image:linear-gradient(transparent 60%,#000 80%,#000 90%,transparent 100%)}
+.hdr-blur i:nth-child(10){-webkit-backdrop-filter:blur(0.07px);backdrop-filter:blur(0.07px);-webkit-mask-image:linear-gradient(transparent 70%,#000 90%,transparent 100%);mask-image:linear-gradient(transparent 70%,#000 90%,transparent 100%)}
 .col{display:flex;flex-direction:column;gap:16px}
 
 /* Cards */
@@ -275,6 +289,7 @@ h1,h2,p{margin:0;font-weight:400}
           </div>
         </header>
 
+        <div class="hdr-blur" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
         <main class="main" id="main">
           <div class="col">
             <!-- Patient header -->
@@ -432,6 +447,10 @@ h1,h2,p{margin:0;font-weight:400}
       const w = r.getBoundingClientRect().width; if (w) el.style.minWidth = Math.ceil(w - 0.01) + 'px';
     });
   };
+  // Header blur strength follows scroll: 0 at rest, full after 24px.
+  const blur = document.querySelector('.hdr-blur');
+  const onScroll = () => blur.style.setProperty('--p', Math.min(1, main.scrollTop / 24).toFixed(3));
+  main.addEventListener('scroll', onScroll, { passive: true }); onScroll();
   document.fonts.ready.then(snap);
   window.addEventListener('resize', () => requestAnimationFrame(snap));
   document.querySelectorAll('a[href="#"]').forEach((a) => a.addEventListener('click', (e) => e.preventDefault()));
