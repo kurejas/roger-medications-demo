@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=1280">
+<title>Norvin McGee · Medications · Roger</title>
+<style>
+{{FONTS}}
+:root{
+  --sans:'STK Bureau Sans','Noto Fallback','Helvetica Neue',Helvetica,Arial,sans-serif;
+  --serif:'STK Bureau Serif','Noto Fallback','Helvetica Neue',Georgia,serif;
+  --nav:#221845; --nav-hover:#2F2666; --nav-active:#393180; --nav-line:#423B97;
+  --nav-icon:#AFACFD; --nav-icon-active:#D7D6FF; --nav-text:#EBEBFF;
+  --set:#352D68; --panel-active:#524BC0;
+  --page:#F5F3F5; --surface:#FFFFFF;
+  --t1:#24184D; --t2:#6E6A7B; --t3:#A19EA9; --accent:#615DE9; --accent-hover:#524BC0; --accent-pressed:#423B97;
+  --border:#E7DFE7; --row:#DFDFE7;
+  --control-hover:#EDE9E8; --control-pressed:#E7DFE7; --subtle:#F2F2FF; --selected:#EEEEFF;
+  --red:#E8333F;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{background:var(--nav);color:var(--t1);font-family:var(--sans);overflow:hidden;
+  -webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;text-rendering:optimizeLegibility}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;margin:0;cursor:pointer}
+h1,h2,p{margin:0;font-weight:400}
+
+/* Type: every style is trimmed to cap height, boxes rounded like Figma (14→10, 13→9 …) */
+.s10,.s12,.s13,.s14,.s16,.f20,.f32{text-box:trim-both cap alphabetic;display:block;white-space:nowrap}
+.s10{font-size:10px;line-height:1.4;min-height:7px}
+.s12{font-size:12px;line-height:1.4;min-height:8px}
+.s13{font-size:13px;line-height:1.4;min-height:9px}
+.s14{font-size:14px;line-height:1.4;min-height:10px}
+.s16{font-size:16px;line-height:1.4;min-height:11px}
+.f20{font-family:var(--serif);font-size:20px;line-height:1.3;min-height:14px}
+.f32{font-family:var(--serif);font-size:32px;line-height:1.1;min-height:22px}
+.m{font-weight:500}
+.c1{color:var(--t1)}.c2{color:var(--t2)}.c3{color:var(--t3)}.ca{color:var(--accent)}.cw{color:#fff}
+.wrap-ok{white-space:normal}
+
+/* Material Symbols Rounded (FILL 0, GRAD 0, opsz 24) — wght 300 for 20+ px, 400 for 16 and smaller */
+.i{font-family:'MSR';font-weight:300;font-style:normal;font-size:20px;line-height:1;width:20px;height:20px;display:block;
+  letter-spacing:normal;white-space:nowrap;overflow:hidden;font-feature-settings:'liga';-webkit-font-feature-settings:'liga';text-align:center;user-select:none}
+.i.r{font-weight:400}
+.i16{font-size:16px;width:16px;height:16px}
+.i10{font-size:10px;width:10px;height:10px}
+.i28{font-size:28px;width:28px;height:28px}
+.i.fill{font-family:'MSR Fill'}
+/* Figma icon boxes are shorter than the glyph; the glyph overflows them, centred */
+.ib{position:relative;flex:none}
+.ib>.i{position:absolute}
+.ib-20x10{width:20px;height:10px}.ib-20x10>.i{left:0;top:-5px}
+.ib-16x10{width:16px;height:10px}.ib-16x10>.i{left:0;top:-3px}
+.ib-10x10{width:10px;height:10px}.ib-10x10>.i{left:-3px;top:-3px}
+.ib-7x14{width:7px;height:14px}.ib-7x14>.i{left:-4px;top:-1px}
+.ib-6x10{width:6px;height:10px}.ib-6x10>.i{left:-5px;top:-3px}
+
+/* ───────── App shell: page static, sidebar / panel / main scroll on their own ───────── */
+.app{display:flex;height:100vh;min-width:1280px}
+.sidebar{flex:none;width:201px;height:100%;padding:16px 16px 20px;border-right:1px solid var(--nav);background:var(--nav);
+  display:flex;flex-direction:column;gap:20px;overflow-y:auto;overflow-x:hidden;scrollbar-width:none}
+.sidebar::-webkit-scrollbar{display:none}
+.brand{display:flex;align-items:center;gap:16px;height:28px;flex:none}
+.brand svg{flex:none;display:block}
+.brand .s14{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis}
+.nav{display:flex;flex-direction:column;gap:12px;flex:none}
+.group{display:flex;flex-direction:column;gap:1px}
+.item{text-decoration:none;display:flex;align-items:center;gap:8px;height:34px;padding:12px 16px;border-radius:9999px;width:100%;text-align:left;
+  color:var(--nav-text);transition:background-color .15s}
+.item .i{color:var(--nav-icon)}
+.item:hover{background:var(--nav-hover)}
+.item.on{background:var(--nav-active)}
+.item.on .i{color:var(--nav-icon-active)}
+.item.on .s14{color:#fff;font-weight:500}
+.item:focus-visible,.pitem:focus-visible,.btn:focus-visible,.ibtn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.divider{height:1px;padding-left:16px;flex:none}
+.divider i{display:block;width:28px;height:1px;background:var(--nav-line)}
+
+/* Collapsed rail: 60 wide, icons only (inactive glyphs nav/icon-active, active glyph white) */
+.app.collapsed .sidebar{width:60px}
+.app.collapsed .brand{width:27px}
+.app.collapsed .brand .s14{display:none}
+.app.collapsed .nav,.app.collapsed .group{align-items:center}
+.app.collapsed .nav,.app.collapsed .group{align-items:flex-start}
+.app.collapsed .item{width:34px;padding:12px 7px;flex:none;margin-left:-3.5px}
+.app.collapsed .item .s14{display:none}
+.app.collapsed .item .i{color:var(--nav-icon-active)}
+.app.collapsed .item.on .i{color:#fff}
+.app.collapsed .divider{padding-left:0;width:27px}
+.app.collapsed .divider i{width:27px}
+
+.margins{flex:1;min-width:0;height:100%;padding:4px 4px 4px 0}
+.set{display:flex;height:100%;background:var(--set);border-radius:8px;overflow:hidden}
+
+/* Sub-nav panel */
+.panel{flex:none;width:168px;height:100%;padding:16px;overflow-y:auto;scrollbar-width:none}
+.panel::-webkit-scrollbar{display:none}
+.pgroup{display:flex;flex-direction:column;gap:1px}
+.pitem{display:flex;align-items:center;gap:3px;height:34px;padding:12px 16px;border-radius:9999px;width:100%;text-align:left;
+  color:var(--nav-text);transition:background-color .15s}
+.pitem .n{color:var(--nav-icon)}
+.pitem:hover{background:var(--nav-hover)}
+.pitem.on{background:var(--panel-active)}
+.pitem.on .s14{color:#fff;font-weight:500}
+
+/* Content */
+.content{flex:1;min-width:0;background:var(--page);border-radius:0 8px 8px 0;display:flex;flex-direction:column;position:relative;overflow:hidden}
+.topbar{flex:none;height:56px;padding:14px 28px;display:flex;align-items:center;gap:24px}
+.crumbs{flex:1;min-width:0;display:flex;align-items:center;gap:12px}
+.crumbs .trail{display:flex;align-items:center;gap:8px;min-width:0}
+.crumbs a{color:var(--t2);text-decoration:none;transition:color .15s}
+.crumbs a:hover{color:var(--t1)}
+.ibtn{display:grid;place-items:center;flex:none;border-radius:9999px;color:var(--t1);transition:background-color .15s,color .15s}
+.ibtn:hover{background:var(--control-hover)}
+.ibtn:active{background:var(--control-pressed)}
+.ibtn.b28{width:28px;height:28px}
+.ibtn.b26{width:26px;height:26px}
+.ibtn.ghost{color:var(--t2)}
+.ibtn.ghost:hover{color:var(--accent)}
+.ibtn svg{display:block}
+.tb-actions{display:flex;align-items:center;gap:10px;flex:none}
+.user{display:flex;align-items:center;gap:10px;padding-left:10px}
+.avatar{width:26px;height:26px;border-radius:9999px;background:var(--nav-icon);display:grid;place-items:center;flex:none}
+
+.main{flex:1;min-height:0;overflow-y:auto;padding:0 24px 70px}
+.col{display:flex;flex-direction:column;gap:16px}
+
+/* Cards */
+.card{background:var(--surface);border:1px solid var(--border);border-radius:4px;padding:28px}
+.card.top{border-radius:28px 28px 4px 4px;display:flex;flex-direction:column;gap:24px}
+.hdr{display:flex;flex-direction:column;gap:16px}
+.hdr-row{display:flex;align-items:center;gap:24px;min-height:26px}
+.hdr-row h1{flex:1;min-width:0}
+.meta{display:flex;flex-wrap:wrap;align-items:center;gap:14px 8px}
+.mi{display:flex;align-items:center;gap:4px}
+.mi.g3{gap:3px}
+.rule{height:1px;background:var(--border)}
+.split{display:flex;align-items:center;gap:24px;min-height:42px}
+.split>.half{flex:1 1 0;min-width:0}
+.vline{flex:none;width:1px;height:42px;background:var(--border);align-self:center}
+.stack{display:flex;flex-direction:column}
+.g6{gap:6px}.g12{gap:12px}
+.ep-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px 24px}
+.dd{flex:none;display:flex;align-items:center;gap:5px;height:25px;cursor:pointer}
+.dd:hover .f20{color:var(--accent)}
+.dd .f20{transition:color .15s}
+.tags{flex:1 1 auto;min-width:200px;display:flex;flex-wrap:wrap;align-items:center;gap:12px}
+.people{display:flex;flex-wrap:wrap;align-items:center;gap:16px 6px}
+
+/* Buttons */
+.btn{display:inline-flex;align-items:center;justify-content:center;flex:none;border-radius:9999px;white-space:nowrap;transition:background-color .15s,border-color .15s,box-shadow .15s}
+.btn.sm{height:26px;padding:0 9.5px;border:1px solid;gap:6px}
+.btn.md{height:32px;padding:0 16px;gap:8px}
+.btn.sm.accent{border-color:var(--accent);color:var(--accent)}
+.btn.sm.accent:hover{background:var(--subtle)}
+.btn.sm.accent:active{background:var(--selected)}
+.btn.sm.dark{border-color:var(--t1);color:var(--t1)}
+.btn.sm.dark:hover,.btn.md.dark:hover{background:var(--control-hover)}
+.btn.sm.dark:active,.btn.md.dark:active{background:var(--control-pressed)}
+.btn.md.dark{box-shadow:inset 0 0 0 1px var(--t1);color:var(--t1)}
+.btn.md.primary{background:var(--accent);box-shadow:inset 0 0 0 1px var(--accent);color:#fff}
+.btn.md.primary:hover{background:var(--accent-hover);box-shadow:inset 0 0 0 1px var(--accent-hover)}
+.btn.md.primary:active{background:var(--accent-pressed);box-shadow:inset 0 0 0 1px var(--accent-pressed)}
+
+/* Tags */
+.tag{display:inline-flex;align-items:center;gap:5px;height:26px;padding:0 9.5px;border:1px solid;border-radius:9999px;flex:none}
+.tag .dot{width:4px;height:4px;border-radius:9999px;background:currentColor;flex:none}
+.tag.green,.lt.green{background:#E9FFEE;border-color:#BAE7C4;color:#00851E}
+.lt{width:20px;height:20px;border:1px solid;border-radius:9999px;display:grid;place-items:center;flex:none}
+.lt.violet{background:#F2F2FF;border-color:#AFACFD;color:#615DE9}
+.lt.grey{background:#F3F3F6;border-color:#DFDFE7;color:#6E6A7B}
+
+/* Pharmacy / MAR */
+.ph{display:flex;align-items:center;gap:16px}
+.ph .stack{flex:1;min-width:0}
+.ph .stack>span{white-space:normal}
+.ph.r{gap:12px}
+
+/* Medications builder */
+.builder{padding:28px 0;display:flex;flex-direction:column;gap:20px;container-type:inline-size}
+.b-hdr{display:flex;align-items:center;gap:24px;padding:0 28px;min-height:32px}
+.b-hdr h2{flex:1;min-width:0}
+.b-actions{display:flex;align-items:center;gap:16px;flex:none}
+.tscroll{overflow-x:auto;scrollbar-width:thin}
+.table{min-width:923px}
+.tr{display:flex;align-items:center;gap:20px;padding:16px 28px;border-bottom:1px solid var(--row);min-height:81px}
+.tr.head{padding:4px 28px 12px;min-height:26px}
+.tr>.c{flex:none;display:flex;align-items:center;min-width:0}
+.tr>.c-med{flex:0 1 465px;min-width:0}
+.c-status{width:139px;gap:12px}
+.c-date{width:130px}
+.c-admin{width:181px}
+.tr>.c-act{flex:1 0 56px;justify-content:flex-end}
+.med{display:flex;flex-direction:column;gap:10px;min-width:0;width:100%}
+.med .s14,.med .s13{white-space:normal}
+.sub{display:flex;align-items:center;gap:4px;flex-wrap:wrap}
+.cell{position:relative;display:flex;align-items:center;gap:6px;cursor:pointer}
+.cell::before{content:"";position:absolute;inset:-7px -10px -8px;border-radius:9999px;transition:background-color .15s}
+.cell:hover::before{background:var(--control-hover)}
+.cell>*{position:relative}
+.legend{display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px;padding:0 28px}
+.legend .li{display:flex;align-items:center;gap:6px}
+@container (max-width:1091px){
+  .c-status{width:110px}
+  .c-date{width:100px}
+}
+
+/* Attachments */
+.attach{position:relative}
+.attach .zone{position:absolute;inset:7px;border:1px dashed var(--border);border-radius:2px;pointer-events:none}
+.attach .row{display:flex;align-items:center;gap:20px;position:relative}
+.attach .wrap{flex:1;min-width:0;display:flex;align-items:center;gap:12px}
+.attach .i{color:var(--nav-icon)}
+
+/* Placeholder for the other patient tabs */
+.empty{display:flex;flex-direction:column;gap:12px}
+
+/* Floating Messages button */
+.messages{position:absolute;right:14px;bottom:14px;z-index:5;display:flex;align-items:center;gap:6px;height:36px;padding:0 16px;
+  background:#fff;border-radius:9999px;box-shadow:inset 0 0 0 1px var(--t1),0 4px 18px rgba(34,24,69,.08);transition:background-color .15s}
+.messages:hover{background:#FBFAF9}
+.badge{width:20px;height:20px;border-radius:9999px;background:var(--red);display:grid;place-items:center}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div class="app" id="app">
+  <aside class="sidebar" aria-label="Main navigation">
+    <div class="brand">
+      <svg width="27" height="28" viewBox="0 0 27 28" fill="none" aria-hidden="true"><path d="M0 7.77143C0 3.47939 3.47945 0 7.77158 0H11.4174C11.6761 0 11.8859 0.209787 11.8859 0.468571V27.5314C11.8859 27.7902 11.6761 28 11.4174 28H0.468581C0.209791 28 0 27.7902 0 27.5314V7.77143Z" fill="#615DE9"/><path d="M14.5143 0.468572C14.5143 0.209787 14.7241 0 14.9829 0H20.6287C24.1318 0 26.9717 2.83979 26.9717 6.34286C26.9717 9.84592 24.1318 12.6857 20.6287 12.6857H14.9829C14.7241 12.6857 14.5143 12.4759 14.5143 12.2171V0.468572Z" fill="#615DE9"/><path d="M14.5684 15.7828C14.5684 15.524 14.7782 15.3142 15.037 15.3142H19.0691C23.3612 15.3142 26.8407 18.7936 26.8407 23.0857V27.4982C26.8407 27.757 26.6309 27.9668 26.3721 27.9668H15.037C14.7782 27.9668 14.5684 27.757 14.5684 27.4982V15.7828Z" fill="#615DE9"/></svg>
+      <span class="s14 m cw">Elite Home Care</span>
+    </div>
+    <nav class="nav">
+      <div class="group">{{NAV1}}</div>
+      <div class="divider"><i></i></div>
+      <div class="group">{{NAV2}}</div>
+    </nav>
+  </aside>
+
+  <div class="margins">
+    <div class="set">
+      <nav class="panel" aria-label="Patient sections">
+        <div class="pgroup" id="panel">{{PANEL}}</div>
+      </nav>
+
+      <section class="content">
+        <header class="topbar">
+          <div class="crumbs">
+            <button class="ibtn b28" id="toggle" aria-label="Collapse menu" title="Collapse menu"><span class="i">dock_to_right</span></button>
+            <div class="trail">
+              <a href="#" class="s14">Patients</a>
+              <span class="i r i10 c3">arrow_forward_ios</span>
+              <span class="s14 c1">Norvin McGee</span>
+            </div>
+          </div>
+          <div class="tb-actions">
+            <button class="ibtn b26" aria-label="Notifications"><svg width="26" height="26" viewBox="0 0 26 26" fill="none"><path d="M13.0003 20.7498C12.6253 20.7498 12.3059 20.6179 12.042 20.354C11.792 20.0901 11.667 19.7707 11.667 19.3957H14.3337C14.3337 19.7707 14.2017 20.0901 13.9378 20.354C13.6739 20.6179 13.3614 20.7498 13.0003 20.7498ZM7.95866 18.3957C7.80588 18.3957 7.67394 18.3471 7.56283 18.2498C7.4656 18.1526 7.41699 18.0276 7.41699 17.8748C7.41699 17.7221 7.4656 17.5901 7.56283 17.479C7.67394 17.3679 7.80588 17.3123 7.95866 17.3123H8.25033V11.9373C8.25033 10.7568 8.61838 9.729 9.35449 8.854C10.1045 7.96512 11.0559 7.43039 12.2087 7.24984V6.20817C12.2087 5.98595 12.285 5.79845 12.4378 5.64567C12.5906 5.49289 12.7781 5.4165 13.0003 5.4165C13.2225 5.4165 13.41 5.49289 13.5628 5.64567C13.7156 5.79845 13.792 5.98595 13.792 6.20817V6.6665C13.6531 6.90262 13.535 7.15956 13.4378 7.43734C13.3406 7.70123 13.2712 7.979 13.2295 8.27067C13.1878 8.27067 13.1462 8.27067 13.1045 8.27067C13.0767 8.27067 13.042 8.27067 13.0003 8.27067C11.9864 8.27067 11.1184 8.62484 10.3962 9.33317C9.68783 10.0415 9.33366 10.9096 9.33366 11.9373V17.3123H16.667V12.8332C16.8337 12.8609 17.0073 12.8748 17.1878 12.8748C17.3823 12.8609 17.5698 12.8332 17.7503 12.7915V17.3123H18.042C18.1948 17.3123 18.3198 17.3679 18.417 17.479C18.5281 17.5762 18.5837 17.7012 18.5837 17.854C18.5837 18.0068 18.5281 18.1387 18.417 18.2498C18.3198 18.3471 18.1948 18.3957 18.042 18.3957H7.95866Z" fill="currentColor"/><path d="M15.4382 10.4999C15.8826 10.9444 16.4243 11.1666 17.0632 11.1666C17.702 11.1666 18.2437 10.9444 18.6882 10.4999C19.1326 10.0555 19.3548 9.51381 19.3548 8.87492C19.3548 8.23603 19.1326 7.69436 18.6882 7.24992C18.2437 6.80547 17.702 6.58325 17.0632 6.58325C16.4243 6.58325 15.8826 6.80547 15.4382 7.24992C14.9937 7.69436 14.7715 8.23603 14.7715 8.87492C14.7715 9.51381 14.9937 10.0555 15.4382 10.4999Z" fill="#E8333F"/></svg></button>
+            <button class="ibtn b26" aria-label="Help"><span class="i">help</span></button>
+            <div class="user">
+              <span class="avatar"><span class="s12 cw">JJ</span></span>
+              <span class="s14 c1">John Jordan</span>
+            </div>
+          </div>
+        </header>
+
+        <main class="main" id="main">
+          <div class="col">
+            <!-- Patient header -->
+            <section class="card top">
+              <div class="hdr">
+                <div class="hdr-row">
+                  <h1 class="f32 c1">Norvin McGee</h1>
+                  <button class="btn sm accent"><span class="s13">Summary</span></button>
+                </div>
+                <div class="meta">
+                  <span class="mi"><span class="s14 c2">MRN</span><a class="s14 ca" style="text-decoration:none" href="#">6353</a></span>
+                  <span class="s14 c3">·</span>
+                  <span class="mi"><span class="s14 c2">DOB</span><span class="s14 c1">7/11/1957, 69y</span></span>
+                  <span class="s14 c3">·</span>
+                  <span class="mi"><span class="ib ib-16x10"><span class="i r i16 c2">call</span></span><span class="s14 c2">405-812-7095</span></span>
+                  <span class="s14 c3">·</span>
+                  <span class="mi"><span class="ib ib-16x10"><span class="i r i16 c2">location_on</span></span><span class="s14 c2">3720 Bella Vista Dr, Midwest City, Ok 73110</span></span>
+                  <span class="s14 c3">·</span>
+                  <span class="mi"><span class="ib ib-16x10"><span class="i r i16 c2">shield</span></span><span class="s14 c2">Palmetto GBA</span><span class="ib ib-16x10" style="cursor:pointer" title="Edit insurance"><span class="i r i16 c2">edit</span></span></span>
+                  <span class="s14 c3">·</span>
+                  <span class="mi g3"><span class="s14 c2">No clinic</span></span>
+                </div>
+              </div>
+              <div class="rule"></div>
+              <div class="split">
+                <div class="half stack g6">
+                  <span class="s14 c2">Episode</span>
+                  <div class="ep-row">
+                    <div class="dd"><span class="f20 c1">10/9/2026 — 12/8/2026</span><span class="ib ib-7x14"><span class="i r i16 c1">keyboard_arrow_down</span></span></div>
+                    <div class="tags">
+                      <span class="tag green"><span class="dot"></span><span class="s13">Active</span></span>
+                      <button class="btn sm accent"><span class="s13">Notes</span></button>
+                      <button class="btn sm dark"><span class="s13">Edit</span></button>
+                      <button class="btn sm dark"><span class="s13">Claim Worksheet</span></button>
+                    </div>
+                  </div>
+                </div>
+                <div class="vline"></div>
+                <div class="half people">
+                  <span class="mi g3"><span class="s14 c2">Clinician</span><span class="s14 c1">Lacey Queen</span></span>
+                  <span class="s14 c3">·</span>
+                  <span class="mi g3"><span class="s14 c2">Case Manager</span><span class="s14 c1">Cathy Allen</span></span>
+                  <span class="s14 c3">·</span>
+                  <span class="mi g3"><span class="s14 c2">Clinical Manager</span><span class="s14 c1">Daniel Clark</span></span>
+                  <span class="s14 c3">·</span>
+                </div>
+              </div>
+            </section>
+
+            <div id="sec-medications" class="col">
+              <!-- Pharmacy + MAR -->
+              <section class="card">
+                <div class="split">
+                  <div class="half ph">
+                    <div class="stack g12"><span class="s13 c2">Pharmacy</span><span class="s16 c1">None on File</span></div>
+                    <button class="btn md dark"><span class="s14">Add Pharmacy</span></button>
+                  </div>
+                  <div class="vline"></div>
+                  <div class="half ph r">
+                    <div class="stack g12"><span class="s13 c2">Administration record (MAR)</span><span class="s16 c1">Choose a Visit to Record Doses Given</span></div>
+                    <button class="btn md dark"><span class="s14">Select Visit</span><span class="ib ib-6x10"><span class="i r i16">expand_more</span></span></button>
+                  </div>
+                </div>
+              </section>
+
+              <!-- Medications -->
+              <section class="card builder">
+                <div class="b-hdr">
+                  <h2 class="f20 c1">Medications</h2>
+                  <div class="b-actions">
+                    <button class="btn md dark"><span class="s14">Generate Order</span></button>
+                    <button class="btn md dark"><span class="s14">Med Rec / Snapshot</span></button>
+                    <button class="btn md primary"><span class="s14">Add Medication</span><span class="ib ib-6x10"><span class="i r i16">expand_more</span></span></button>
+                  </div>
+                </div>
+                <div class="tscroll">
+                  <div class="table" role="table">
+                    <div class="tr head" role="row">
+                      <div class="c c-med"><span class="s13 c2">Medication</span></div>
+                      <div class="c c-status"><span class="s13 c2">Status</span></div>
+                      <div class="c c-date"><span class="s13 c2">Start date</span></div>
+                      <div class="c c-date"><span class="s13 c2">Discontinue</span></div>
+                      <div class="c c-admin"><span class="s13 c2">Administration</span></div>
+                      <div class="c c-act"><span class="s13 c2">Actions</span></div>
+                    </div>
+                    {{ROWS}}
+                  </div>
+                </div>
+                <div class="legend">
+                  <span class="li"><span class="lt green"><span class="s12">N</span></span><span class="s13 c2">Medication added within last 30 days</span></span>
+                  <span class="li"><span class="lt violet"><span class="s12">C</span></span><span class="s13 c2">Medication changed within last 60 days</span></span>
+                  <span class="li"><span class="lt grey"><span class="s12">L</span></span><span class="s13 c2">Longstanding</span></span>
+                </div>
+              </section>
+
+              <!-- Attachments -->
+              <section class="card attach">
+                <div class="zone"></div>
+                <div class="row">
+                  <div class="wrap">
+                    <span class="i i28 fill">cloud_upload</span>
+                    <div class="stack g12"><span class="f20 c1">No Attachments Yet</span><span class="s13 c2">Drag &amp; drop documents here related to the patient’s medications</span></div>
+                  </div>
+                  <button class="btn md dark"><span class="s14">Upload</span></button>
+                </div>
+              </section>
+            </div>
+
+            <section id="sec-other" class="card empty" hidden>
+              <h2 class="f20 c1" id="other-title">Tasks</h2>
+              <p class="s13 c2">This section is not part of the demo. Open Medications to see the built screen.</p>
+            </section>
+          </div>
+        </main>
+
+        <button class="messages" aria-label="Messages, 3 unread"><span class="s14 c1">Messages</span><span class="badge"><span class="s12 cw">3</span></span></button>
+      </section>
+    </div>
+  </div>
+</div>
+<script>
+(() => {
+  const app = document.getElementById('app'), toggle = document.getElementById('toggle');
+  let userChoice = null; // null = follow the window width
+  const apply = (collapsed) => {
+    app.classList.toggle('collapsed', collapsed);
+    const label = collapsed ? 'Expand menu' : 'Collapse menu';
+    toggle.setAttribute('aria-label', label); toggle.title = label;
+  };
+  const auto = () => { if (userChoice === null) apply(window.innerWidth < 1366); };
+  toggle.addEventListener('click', () => { userChoice = !app.classList.contains('collapsed'); apply(userChoice); });
+  window.addEventListener('resize', auto); auto();
+
+  // Patient sections: Medications is the built screen; the rest show a placeholder.
+  const panel = document.getElementById('panel'), meds = document.getElementById('sec-medications'),
+        other = document.getElementById('sec-other'), title = document.getElementById('other-title'), main = document.getElementById('main');
+  panel.addEventListener('click', (e) => {
+    const b = e.target.closest('.pitem'); if (!b) return;
+    panel.querySelectorAll('.pitem').forEach((x) => { x.classList.toggle('on', x === b); x.toggleAttribute('aria-current', x === b); });
+    const name = b.dataset.name, isMeds = name === 'Medications';
+    meds.hidden = !isMeds; other.hidden = isMeds; title.textContent = name; main.scrollTop = 0; requestAnimationFrame(snap);
+  });
+  const snap = () => {
+    const r = document.createRange();
+    document.querySelectorAll('.s10,.s12,.s13,.s14,.s16,.f20,.f32').forEach((el) => {
+      if (el.parentElement.classList.contains('med') || el.offsetParent === null) return;
+      el.style.minWidth = ''; r.selectNodeContents(el);
+      const w = r.getBoundingClientRect().width; if (w) el.style.minWidth = Math.ceil(w - 0.01) + 'px';
+    });
+  };
+  document.fonts.ready.then(snap);
+  toggle.addEventListener('click', () => requestAnimationFrame(snap));
+  window.addEventListener('resize', () => requestAnimationFrame(snap));
+  document.querySelectorAll('a[href="#"]').forEach((a) => a.addEventListener('click', (e) => e.preventDefault()));
+})();
+</script>
+</body>
+</html>
